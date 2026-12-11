@@ -413,6 +413,21 @@ The report survives a model-analysis failure. See
 [model setup](docs/ci-integration.md#inputs) and
 [the retrieval implementation](internal/agent/retrieval.go).
 
+### Optional telemetry
+
+Telemetry is **off by default**. Set `CAESER_TELEMETRY_ENDPOINT` to a URL to post
+one anonymous event per completed `diagnose` or `evidence` run. The event carries
+a schema tag, the Caeser version, a timestamp, duration in milliseconds, the
+classification label, refused/partial flags, and counts of evidence items and
+candidates plus whether a primary lead was found. It never contains repository
+paths, commands, source, logs, evidence detail, model output or user
+identifiers. Delivery failures are ignored and never change a diagnosis result.
+
+```sh
+export CAESER_TELEMETRY_ENDPOINT=https://collector.example.com/caeser
+caeser diagnose --repo .
+```
+
 ### Persistence, memory and caches
 
 These have different purposes and invalidation rules:

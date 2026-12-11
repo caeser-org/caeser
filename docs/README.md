@@ -377,8 +377,9 @@ boundaries, in brief:
 - **Model access.** Off by default. When enabled, source retrieval is bounded
   Git lookups at the failing commit — not an unrestricted shell agent.
 - **Data handling.** Logs and briefs can contain private code and sensitive
-  output. There is no telemetry by default; enabling a model sends the selected
-  evidence to the configured provider.
+  output. Anonymous, content-free telemetry is opt-in via
+  `CAESER_TELEMETRY_ENDPOINT`; enabling a model sends the selected evidence to
+  the configured provider.
 
 The full treatment is in [Sandbox execution](sandbox-execution.md) and
 [Runtime architecture](runtime-architecture.md#runtime-and-security-boundaries).

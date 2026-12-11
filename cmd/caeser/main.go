@@ -34,6 +34,7 @@ import (
 	"github.com/caeser-org/ceaser/internal/evalcorpus"
 	"github.com/caeser-org/ceaser/internal/execution"
 	"github.com/caeser-org/ceaser/internal/persistence"
+	"github.com/caeser-org/ceaser/internal/telemetry"
 )
 
 const defaultVersion = "v0.2.0"
@@ -146,10 +147,12 @@ func runEvidence(args []string) {
 		evidence.RawEvidence = append(evidence.RawEvidence, parsed.RawEvidence...)
 		evidence.Limitations = append(evidence.Limitations, parsed.Limitations...)
 	}
+	telemetryStart := time.Now()
 	report, err := diagnosis.DiagnoseEvidence(context.Background(), diagnosis.Config{
 		RepoPath: "offline-evidence",
 		Command:  splitCommand(*command),
 	}, evidence)
+	emitTelemetry(context.Background(), &report, telemetryStart)
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "evidence diagnosis: "+err.Error())
 		os.Exit(1)
@@ -425,7 +428,9 @@ func runDiagnose(args []string) {
 
 	runCtx, stop := signal.NotifyContext(context.Background(), syscall.SIGTERM, syscall.SIGINT)
 	defer stop()
+	telemetryStart := time.Now()
 	report, err := diagnosis.Run(runCtx, cfg)
+	emitTelemetry(runCtx, &report, telemetryStart)
 	if err != nil {
 		if *jsonOutput {
 			// Preserve partial evidence so timeout and cancellation failures can
@@ -482,6 +487,11 @@ func runDiagnose(args []string) {
 			fmt.Printf("\nbundle: %s\nreplay: %s\n", report.BundlePath, report.ReplayCommand)
 		}
 	}
+}
+
+func emitTelemetry(ctx context.Context, report *diagnosis.Report, started time.Time) {
+	event := telemetry.EventFromReport(report, version, time.Since(started))
+	_ = telemetry.FromEnvironment(version).Emit(ctx, event)
 }
 
 func configuredAgent() (*agent.Client, error) {

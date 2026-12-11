@@ -191,8 +191,9 @@ output and artifact capture, cancellation and cleanup, with links to the code.
 - The starter caller excludes fork PRs. Do not remove that guard without reviewing
   the execution and publication boundary for your deployment.
 - Logs and briefs can contain private source or sensitive output. Review before
-  sharing. Caeser does not send telemetry by default; enabling an external model
-  sends the selected evidence to the configured provider.
+  sharing. Telemetry is opt-in (`CAESER_TELEMETRY_ENDPOINT`) and sends only
+  anonymous counters; enabling an external model sends the selected evidence to
+  the configured provider.
 
 ## What the alpha has demonstrated
 
