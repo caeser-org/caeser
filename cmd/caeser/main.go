@@ -490,6 +490,11 @@ func runDiagnose(args []string) {
 }
 
 func emitTelemetry(ctx context.Context, report *diagnosis.Report, started time.Time) {
+	// A run that fails before diagnosis starts has no investigation to report;
+	// emitting an all-zero event would pollute the collector.
+	if report == nil || report.InvestigationID == "" {
+		return
+	}
 	event := telemetry.EventFromReport(report, version, time.Since(started))
 	_ = telemetry.FromEnvironment(version).Emit(ctx, event)
 }
